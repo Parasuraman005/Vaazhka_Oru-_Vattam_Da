@@ -1,0 +1,6 @@
+{
+  "name": "Meridian",
+  "description": "A minimal, responsive clock website featuring a precision analog and digital clock, lap stopwatch, and countdown timer with light and dark modes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
