@@ -37,19 +37,25 @@ const DEFAULT_CUSTOMIZATION: ClockCustomization = {
 
 const VALID_STYLES = new Set<string>(CLOCK_STYLES.map((s) => s.id));
 
-function parseHashRoute(): RouteId {
+function parseRoute(): RouteId {
   if (typeof window === 'undefined') return 'clock';
-  const hash = window.location.hash.replace('#', '').toLowerCase();
+  const rawHash = window.location.hash.replace(/^#\/?/, '').split('?')[0].replace(/\/+$/, '').toLowerCase();
+  const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0].toLowerCase();
+  const candidate = rawHash || rawPath;
+
   if (
-    hash === 'clock' ||
-    hash === 'gallery' ||
-    hash === 'stopwatch' ||
-    hash === 'timer' ||
-    hash === 'settings' ||
-    hash === 'about'
+    candidate === 'clock' ||
+    candidate === 'gallery' ||
+    candidate === 'stopwatch' ||
+    candidate === 'timer' ||
+    candidate === 'settings' ||
+    candidate === 'about'
   ) {
-    return hash;
+    return candidate;
   }
+  if (candidate === 'clock-styles' || candidate === 'styles') return 'gallery';
+  if (candidate === 'countdown') return 'timer';
+  if (candidate === 'about-us') return 'about';
   return 'clock';
 }
 
@@ -123,7 +129,7 @@ function getInitialCustomization(): ClockCustomization {
 }
 
 export default function App() {
-  const [activeRoute, setActiveRoute] = useState<RouteId>(parseHashRoute);
+  const [activeRoute, setActiveRoute] = useState<RouteId>(parseRoute);
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [timeFormat, setTimeFormat] = useState<TimeFormat>(getInitialTimeFormat);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(getInitialSoundEnabled);
@@ -206,17 +212,31 @@ export default function App() {
   }, [customization]);
 
   useEffect(() => {
-    const handleHashChange = () => {
-      setActiveRoute(parseHashRoute());
+    const handleRouteChange = () => {
+      setActiveRoute(parseRoute());
     };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('hashchange', handleRouteChange);
+    window.addEventListener('popstate', handleRouteChange);
+    return () => {
+      window.removeEventListener('hashchange', handleRouteChange);
+      window.removeEventListener('popstate', handleRouteChange);
+    };
   }, []);
 
   const handleNavigate = useCallback((route: RouteId) => {
     setActiveRoute(route);
-    if (window.location.hash !== `#${route}`) {
-      window.history.pushState(null, '', `#${route}`);
+    const targetHash = `#${route}`;
+    if (window.location.hash !== targetHash) {
+      try {
+        window.location.hash = targetHash;
+      } catch {
+        // Fallback when direct hash assignment is restricted
+        try {
+          window.history.pushState(null, '', targetHash);
+        } catch {
+          // ignore history errors inside restricted frames
+        }
+      }
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
@@ -278,20 +298,20 @@ export default function App() {
   // Dynamic tab title
   useEffect(() => {
     if (timerStatus === 'running') {
-      document.title = `${formatCountdown(timerRemainingMs)} · Timer`;
+      document.title = `${formatCountdown(timerRemainingMs)} · Timer · Vaazhka Oru Vattam Da`;
       return;
     }
     if (timerStatus === 'completed') {
-      document.title = 'Time is up · Timer';
+      document.title = 'Time is up · Timer · Vaazhka Oru Vattam Da';
       return;
     }
     const labels: Record<RouteId, string> = {
-      clock: 'Clock',
-      gallery: 'Clock styles',
-      stopwatch: 'Stopwatch',
-      timer: 'Timer',
-      settings: 'Settings',
-      about: 'About us',
+      clock: 'Clock · Vaazhka Oru Vattam Da',
+      gallery: 'Clock styles · Vaazhka Oru Vattam Da',
+      stopwatch: 'Stopwatch · Vaazhka Oru Vattam Da',
+      timer: 'Timer · Vaazhka Oru Vattam Da',
+      settings: 'Settings · Vaazhka Oru Vattam Da',
+      about: 'About us · Vaazhka Oru Vattam Da',
     };
     document.title = labels[activeRoute];
   }, [activeRoute, timerRemainingMs, timerStatus]);

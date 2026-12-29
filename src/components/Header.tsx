@@ -205,12 +205,17 @@ export function Header({
         id="mini-nav-menu"
         aria-label="Primary navigation"
         aria-hidden={!menuOpen}
-        className={`absolute left-0 mt-2 w-52 origin-top-left rounded-xl border border-[#E2E5EA] bg-white/95 p-1.5 shadow-[0_12px_32px_rgba(17,19,24,0.12)] backdrop-blur-md transition-all duration-150 dark:border-[#262B35] dark:bg-[#14161B]/95 dark:shadow-[0_16px_38px_rgba(0,0,0,0.55)] ${
+        className={`absolute left-0 mt-2 w-56 origin-top-left rounded-xl border border-[#E2E5EA] bg-white/95 p-1.5 shadow-[0_12px_32px_rgba(17,19,24,0.12)] backdrop-blur-md transition-all duration-150 dark:border-[#262B35] dark:bg-[#14161B]/95 dark:shadow-[0_16px_38px_rgba(0,0,0,0.55)] ${
           menuOpen
             ? 'visible pointer-events-auto scale-100 opacity-100'
             : 'invisible pointer-events-none scale-95 opacity-0'
         }`}
       >
+        <p className="px-3 pt-2 pb-1.5 text-[12px] font-semibold tracking-[-0.01em] text-[#111318] dark:text-[#F2F4F7]">
+          Vaazhka Oru Vattam Da
+        </p>
+        <div className="mb-1 border-t border-[#E2E5EA] dark:border-[#242933]" />
+
         {PRIMARY_ITEMS.map(renderMenuLink)}
 
         <div className="my-1.5 border-t border-[#E2E5EA] dark:border-[#242933]" />

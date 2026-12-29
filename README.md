@@ -1,6 +1,6 @@
-# Clock, Stopwatch & Timer
+# Vaazhka Oru Vattam Da
 
-A minimalist, full-screen web timekeeping application featuring **20 live clock styles**, a realistic metallic analog clock, a background-accurate stopwatch with lap splits, and a customizable countdown timer. Built with **React 19**, **TypeScript**, **Vite**, and **Tailwind CSS v4**—with zero accounts, zero tracking, and complete local privacy.
+A minimalist, full-screen clock, stopwatch, and timer web application featuring **20 live clock styles**, a realistic metallic analog clock, a background-accurate stopwatch with lap splits, and a customizable countdown timer. Built with **React 19**, **TypeScript**, **Vite**, and **Tailwind CSS v4**—with zero accounts, zero tracking, and complete local privacy.
 
 ---
 

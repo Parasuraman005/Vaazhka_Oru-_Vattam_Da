@@ -1,8 +1,8 @@
-# Technical Requirements Document (TRD)
+# Technical Requirements Document (TRD) — Vaazhka Oru Vattam Da
 
 ## 1. Purpose & Scope
 
-This document defines the technical architecture, functional specifications, state management model, timing precision guarantees, persistence schema, performance targets, and verification standards for the **Clock, Stopwatch & Timer** web application.
+This document defines the technical architecture, functional specifications, state management model, timing precision guarantees, persistence schema, performance targets, and verification standards for **Vaazhka Oru Vattam Da**, a full-screen Clock, Stopwatch & Timer web application.
 
 The application is a client-side, single-page React + TypeScript application designed for distraction-free, full-screen timekeeping across desktop monitors, tablets, and mobile devices in both portrait and landscape orientations. No backend services, external APIs, user accounts, or analytics trackers are required.
 
@@ -29,7 +29,7 @@ The application is a client-side, single-page React + TypeScript application des
 ### 3.1 Routing & Shell
 - Hash-based client routing (`#clock`, `#gallery`, `#stopwatch`, `#timer`, `#settings`, `#about`) handled in `src/App.tsx` via `window.location.hash` and `hashchange` listeners.
 - Valid routes are typed as `RouteId = 'clock' | 'gallery' | 'stopwatch' | 'timer' | 'settings' | 'about'`. Invalid hashes safely default to `'clock'`.
-- Document `<title>` updates dynamically per route and displays the live remaining countdown (`HH:MM:SS · Timer`) or `Time is up · Timer` when the timer is running or completed.
+- Document `<title>` updates dynamically per route (`<Page> · Vaazhka Oru Vattam Da`) and displays the live remaining countdown (`HH:MM:SS · Timer · Vaazhka Oru Vattam Da`) or `Time is up · Timer · Vaazhka Oru Vattam Da` when the timer is running or completed.
 - The top-level shell renders a floating left-side menu (`Header.tsx`) and a full-width `<main>` container without narrow desktop width caps or persistent header chrome.
 
 ### 3.2 Shared State & Background Continuity

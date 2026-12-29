@@ -55,13 +55,13 @@ export function AboutPage() {
       <div>
         <header className="border-b border-[#E2E5EA] pb-10 dark:border-[#22262F]">
           <p className="text-[13px] font-medium tracking-[0.04em] text-[#D93829] dark:text-[#F05242]">
-            About us
+            About us · Vaazhka Oru Vattam Da
           </p>
           <h1 className="mt-3 max-w-4xl text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-[#111318] dark:text-[#F2F4F7]">
             Built for quiet, full-screen timekeeping on every screen.
           </h1>
           <p className="mt-4 max-w-3xl text-[clamp(1rem,1.5vw,1.15rem)] leading-relaxed text-[#5B616E] dark:text-[#959CA8]">
-            We designed this clock app to feel like a calm, physical instrument on your desk or wall—combining realistic analog craftsmanship, expressive digital displays, a background-accurate stopwatch, and a dependable countdown timer without clutter, ads, or accounts.
+            <strong className="font-medium text-[#111318] dark:text-[#F2F4F7]">Vaazhka Oru Vattam Da</strong> is designed to feel like a calm, physical instrument on your desk or wall—combining realistic analog craftsmanship, expressive digital displays, a background-accurate stopwatch, and a dependable countdown timer without clutter, ads, or accounts.
           </p>
         </header>
 

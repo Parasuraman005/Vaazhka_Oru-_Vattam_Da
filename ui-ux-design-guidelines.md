@@ -1,8 +1,8 @@
-# UI/UX Design Guidelines
+# UI/UX Design Guidelines — Vaazhka Oru Vattam Da
 
 ## 1. Design Philosophy
 
-The interface takes inspiration from **precision horological instruments** and **Swiss modernist typography**. Every visual decision serves legibility, calm atmosphere, and effortless full-screen presence:
+**Vaazhka Oru Vattam Da** takes inspiration from **precision horological instruments** and **Swiss modernist typography**. Every visual decision serves legibility, calm atmosphere, and effortless full-screen presence:
 
 - **Instrument over dashboard:** Time is always the unmistakable focal point. Secondary controls stay quiet, compact, and close at hand.
 - **Zero visual clutter:** No persistent top header bar, no dividing rule across the viewport edge, no promotional banners, and no decorative status badges.
