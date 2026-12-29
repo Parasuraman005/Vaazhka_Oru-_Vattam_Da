@@ -1,19 +1,53 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Header } from './components/Header';
 import { ClockPage } from './components/ClockPage';
+import { ClockGalleryPage } from './components/ClockGalleryPage';
 import { StopwatchPage } from './components/StopwatchPage';
 import { TimerPage } from './components/TimerPage';
-import type { LapEntry, RouteId, ThemeMode, TimeFormat } from './types';
+import { SettingsPage } from './components/SettingsPage';
+import { AboutPage } from './components/AboutPage';
+import { CLOCK_STYLES, DEFAULT_CLOCK_STYLE } from './components/clocks/registry';
+import type {
+  ClockCustomization,
+  ClockStyle,
+  LapEntry,
+  RouteId,
+  ThemeMode,
+  TimeFormat,
+} from './types';
 import { formatCountdown, playCompletionChime, primeAudioContext } from './utils/time';
 
-const ROUTE_STORAGE_KEY = 'clock-app-theme';
+const THEME_STORAGE_KEY = 'clock-app-theme';
 const FORMAT_STORAGE_KEY = 'clock-app-time-format';
 const SOUND_STORAGE_KEY = 'clock-app-timer-sound';
+const STYLE_STORAGE_KEY = 'clock-app-style';
+const SECONDS_STORAGE_KEY = 'clock-app-show-seconds';
+const CUSTOM_STORAGE_KEY = 'clock-app-customization';
+
+const DEFAULT_CUSTOMIZATION: ClockCustomization = {
+  acrylicBrightness: 100,
+  neonPalette: 'cyan',
+  neonBrightness: 100,
+  dotColor: 'emerald',
+  dotBrightness: 100,
+  particleColor: 'cyan',
+  particleDensity: 'medium',
+  gradientPreset: 'aurora',
+};
+
+const VALID_STYLES = new Set<string>(CLOCK_STYLES.map((s) => s.id));
 
 function parseHashRoute(): RouteId {
   if (typeof window === 'undefined') return 'clock';
   const hash = window.location.hash.replace('#', '').toLowerCase();
-  if (hash === 'stopwatch' || hash === 'timer' || hash === 'clock') {
+  if (
+    hash === 'clock' ||
+    hash === 'gallery' ||
+    hash === 'stopwatch' ||
+    hash === 'timer' ||
+    hash === 'settings' ||
+    hash === 'about'
+  ) {
     return hash;
   }
   return 'clock';
@@ -22,7 +56,7 @@ function parseHashRoute(): RouteId {
 function getInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'light';
   try {
-    const saved = window.localStorage.getItem(ROUTE_STORAGE_KEY);
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'dark' || saved === 'light') return saved;
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   } catch {
@@ -52,13 +86,54 @@ function getInitialSoundEnabled(): boolean {
   return true;
 }
 
+function getInitialClockStyle(): ClockStyle {
+  if (typeof window === 'undefined') return DEFAULT_CLOCK_STYLE;
+  try {
+    const saved = window.localStorage.getItem(STYLE_STORAGE_KEY);
+    if (saved && VALID_STYLES.has(saved)) {
+      return saved as ClockStyle;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return DEFAULT_CLOCK_STYLE;
+}
+
+function getInitialShowSeconds(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const saved = window.localStorage.getItem(SECONDS_STORAGE_KEY);
+    if (saved === 'false') return false;
+  } catch {
+    // ignore storage errors
+  }
+  return true;
+}
+
+function getInitialCustomization(): ClockCustomization {
+  if (typeof window === 'undefined') return DEFAULT_CUSTOMIZATION;
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_STORAGE_KEY);
+    if (!raw) return DEFAULT_CUSTOMIZATION;
+    const parsed = JSON.parse(raw) as Partial<ClockCustomization>;
+    return { ...DEFAULT_CUSTOMIZATION, ...parsed };
+  } catch {
+    return DEFAULT_CUSTOMIZATION;
+  }
+}
+
 export default function App() {
   const [activeRoute, setActiveRoute] = useState<RouteId>(parseHashRoute);
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [timeFormat, setTimeFormat] = useState<TimeFormat>(getInitialTimeFormat);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(getInitialSoundEnabled);
+  const [clockStyle, setClockStyle] = useState<ClockStyle>(getInitialClockStyle);
+  const [showSeconds, setShowSeconds] = useState<boolean>(getInitialShowSeconds);
+  const [customization, setCustomization] = useState<ClockCustomization>(
+    getInitialCustomization
+  );
 
-  // Stopwatch state (keeps accurate time across page switches)
+  // Background-accurate Stopwatch state
   const [stopwatchRunning, setStopwatchRunning] = useState(false);
   const [stopwatchElapsedMs, setStopwatchElapsedMs] = useState(0);
   const [laps, setLaps] = useState<LapEntry[]>([]);
@@ -66,7 +141,7 @@ export default function App() {
   const swBaseElapsedRef = useRef<number>(0);
   const lapIdRef = useRef<number>(1);
 
-  // Countdown timer state (keeps accurate time across page switches)
+  // Background-accurate Countdown Timer state
   const [durationHours, setDurationHours] = useState(0);
   const [durationMinutes, setDurationMinutes] = useState(5);
   const [durationSeconds, setDurationSeconds] = useState(0);
@@ -80,18 +155,15 @@ export default function App() {
     soundEnabledRef.current = soundEnabled;
   }, [soundEnabled]);
 
-  // Apply and persist theme
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('dark', theme === 'dark');
+    document.documentElement.classList.toggle('dark', theme === 'dark');
     try {
-      window.localStorage.setItem(ROUTE_STORAGE_KEY, theme);
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // ignore storage errors
     }
   }, [theme]);
 
-  // Persist time format
   useEffect(() => {
     try {
       window.localStorage.setItem(FORMAT_STORAGE_KEY, timeFormat);
@@ -100,7 +172,6 @@ export default function App() {
     }
   }, [timeFormat]);
 
-  // Persist sound preference
   useEffect(() => {
     try {
       window.localStorage.setItem(SOUND_STORAGE_KEY, String(soundEnabled));
@@ -109,7 +180,31 @@ export default function App() {
     }
   }, [soundEnabled]);
 
-  // Sync route with browser hash navigation
+  useEffect(() => {
+    document.documentElement.dataset.clockStyle = clockStyle;
+    try {
+      window.localStorage.setItem(STYLE_STORAGE_KEY, clockStyle);
+    } catch {
+      // ignore storage errors
+    }
+  }, [clockStyle]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SECONDS_STORAGE_KEY, String(showSeconds));
+    } catch {
+      // ignore storage errors
+    }
+  }, [showSeconds]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(customization));
+    } catch {
+      // ignore storage errors
+    }
+  }, [customization]);
+
   useEffect(() => {
     const handleHashChange = () => {
       setActiveRoute(parseHashRoute());
@@ -126,10 +221,13 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  // Stopwatch precision loop
+  const handleUpdateCustomization = useCallback((patch: Partial<ClockCustomization>) => {
+    setCustomization((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  // Stopwatch loop
   useEffect(() => {
     if (!stopwatchRunning) return;
-
     let frameId = 0;
     const tick = () => {
       const currentElapsed = swBaseElapsedRef.current + (performance.now() - swStartPerfRef.current);
@@ -137,14 +235,12 @@ export default function App() {
       frameId = window.requestAnimationFrame(tick);
     };
     frameId = window.requestAnimationFrame(tick);
-
     return () => window.cancelAnimationFrame(frameId);
   }, [stopwatchRunning]);
 
-  // Countdown timer precision loop (+ interval fallback for background tabs)
+  // Countdown timer loop
   useEffect(() => {
     if (timerStatus !== 'running') return;
-
     let finished = false;
     let frameId = 0;
 
@@ -152,20 +248,16 @@ export default function App() {
       if (finished) return;
       const remaining = Math.max(0, timerEndAtRef.current - Date.now());
       setTimerRemainingMs(remaining);
-
       if (remaining <= 0) {
         finished = true;
         setTimerStatus('completed');
-        if (soundEnabledRef.current) {
-          playCompletionChime();
-        }
+        if (soundEnabledRef.current) playCompletionChime();
         return;
       }
       frameId = window.requestAnimationFrame(checkRemaining);
     };
 
     frameId = window.requestAnimationFrame(checkRemaining);
-
     const intervalId = window.setInterval(() => {
       if (finished) return;
       const remaining = Math.max(0, timerEndAtRef.current - Date.now());
@@ -173,9 +265,7 @@ export default function App() {
         finished = true;
         setTimerRemainingMs(0);
         setTimerStatus('completed');
-        if (soundEnabledRef.current) {
-          playCompletionChime();
-        }
+        if (soundEnabledRef.current) playCompletionChime();
       }
     }, 250);
 
@@ -185,7 +275,7 @@ export default function App() {
     };
   }, [timerStatus]);
 
-  // Dynamic page title
+  // Dynamic tab title
   useEffect(() => {
     if (timerStatus === 'running') {
       document.title = `${formatCountdown(timerRemainingMs)} · Timer`;
@@ -197,13 +287,15 @@ export default function App() {
     }
     const labels: Record<RouteId, string> = {
       clock: 'Clock',
+      gallery: 'Clock styles',
       stopwatch: 'Stopwatch',
       timer: 'Timer',
+      settings: 'Settings',
+      about: 'About us',
     };
     document.title = labels[activeRoute];
   }, [activeRoute, timerRemainingMs, timerStatus]);
 
-  // Stopwatch handlers
   const handleStopwatchStartPause = useCallback(() => {
     setStopwatchRunning((prev) => {
       if (!prev) {
@@ -241,7 +333,6 @@ export default function App() {
     });
   }, [stopwatchRunning]);
 
-  // Timer handlers
   const handleTimerDurationChange = useCallback(
     (hours: number, minutes: number, seconds: number) => {
       setDurationHours(hours);
@@ -300,16 +391,27 @@ export default function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  const handleToggleSound = useCallback(() => {
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      if (next) primeAudioContext();
-      return next;
-    });
+  const handleResetPreferences = useCallback(() => {
+    setTheme('light');
+    setTimeFormat('12h');
+    setSoundEnabled(true);
+    setClockStyle(DEFAULT_CLOCK_STYLE);
+    setShowSeconds(true);
+    setCustomization(DEFAULT_CUSTOMIZATION);
+    try {
+      window.localStorage.removeItem(THEME_STORAGE_KEY);
+      window.localStorage.removeItem(FORMAT_STORAGE_KEY);
+      window.localStorage.removeItem(SOUND_STORAGE_KEY);
+      window.localStorage.removeItem(STYLE_STORAGE_KEY);
+      window.localStorage.removeItem(SECONDS_STORAGE_KEY);
+      window.localStorage.removeItem(CUSTOM_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
   }, []);
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-[#F6F7F9] text-[#111318] transition-colors duration-200 dark:bg-[#0B0D11] dark:text-[#F2F4F7]">
+    <div className="flex min-h-[100dvh] flex-col overflow-x-clip bg-[#F6F7F9] text-[#111318] transition-colors duration-200 dark:bg-[#0B0D11] dark:text-[#F2F4F7]">
       <Header
         activeRoute={activeRoute}
         onNavigate={handleNavigate}
@@ -319,20 +421,45 @@ export default function App() {
         timerRunning={timerStatus === 'running'}
       />
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-5 py-10 sm:px-8 sm:py-14">
+      <main
+        className={`flex w-full flex-1 flex-col items-center ${
+          activeRoute === 'gallery' || activeRoute === 'settings' || activeRoute === 'about'
+            ? 'justify-start px-5 pt-20 pb-12 sm:px-8 sm:pt-20 lg:px-14 lg:pt-14 xl:px-20'
+            : 'justify-center px-4 py-4 sm:px-8 sm:py-6 lg:px-12 xl:px-16'
+        }`}
+      >
         <div
           key={activeRoute}
-          className="flex w-full flex-col items-center transition-opacity duration-200"
+          className="flex w-full flex-1 flex-col items-center transition-opacity duration-200"
         >
           {activeRoute === 'clock' && (
             <ClockPage
+              clockStyle={clockStyle}
               timeFormat={timeFormat}
               onChangeTimeFormat={setTimeFormat}
+              showSeconds={showSeconds}
+              customization={customization}
+              timerActive={timerStatus === 'running'}
+            />
+          )}
+
+          {activeRoute === 'gallery' && (
+            <ClockGalleryPage
+              activeStyle={clockStyle}
+              timeFormat={timeFormat}
+              showSeconds={showSeconds}
+              customization={customization}
+              timerActive={timerStatus === 'running'}
+              onSelectStyle={setClockStyle}
+              onBackToClock={() => handleNavigate('clock')}
             />
           )}
 
           {activeRoute === 'stopwatch' && (
             <StopwatchPage
+              clockStyle={clockStyle}
+              acrylicBrightness={customization.acrylicBrightness}
+              neonPalette={customization.neonPalette}
               elapsedMs={stopwatchElapsedMs}
               running={stopwatchRunning}
               laps={laps}
@@ -344,6 +471,9 @@ export default function App() {
 
           {activeRoute === 'timer' && (
             <TimerPage
+              clockStyle={clockStyle}
+              acrylicBrightness={customization.acrylicBrightness}
+              neonPalette={customization.neonPalette}
               durationHours={durationHours}
               durationMinutes={durationMinutes}
               durationSeconds={durationSeconds}
@@ -357,9 +487,30 @@ export default function App() {
               onPause={handleTimerPause}
               onResume={handleTimerResume}
               onReset={handleTimerReset}
-              onToggleSound={handleToggleSound}
+              onToggleSound={() => setSoundEnabled((prev) => !prev)}
             />
           )}
+
+          {activeRoute === 'settings' && (
+            <SettingsPage
+              clockStyle={clockStyle}
+              onChangeClockStyle={setClockStyle}
+              onOpenGallery={() => handleNavigate('gallery')}
+              showSeconds={showSeconds}
+              onChangeShowSeconds={setShowSeconds}
+              customization={customization}
+              onUpdateCustomization={handleUpdateCustomization}
+              theme={theme}
+              onChangeTheme={setTheme}
+              timeFormat={timeFormat}
+              onChangeTimeFormat={setTimeFormat}
+              soundEnabled={soundEnabled}
+              onChangeSoundEnabled={setSoundEnabled}
+              onResetPreferences={handleResetPreferences}
+            />
+          )}
+
+          {activeRoute === 'about' && <AboutPage />}
         </div>
       </main>
     </div>

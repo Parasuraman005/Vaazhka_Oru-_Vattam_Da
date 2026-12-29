@@ -114,6 +114,380 @@ input[type="number"] {
   -moz-appearance: textfield;
 }
 
+/* Split-flap 3D mechanical rotation keyframes */
+@keyframes flapTopFold {
+  0% {
+    transform: rotateX(0deg);
+    filter: brightness(1);
+  }
+  100% {
+    transform: rotateX(-90deg);
+    filter: brightness(0.65);
+  }
+}
+
+@keyframes flapBottomUnfold {
+  0% {
+    transform: rotateX(90deg);
+    filter: brightness(0.65);
+  }
+  100% {
+    transform: rotateX(0deg);
+    filter: brightness(1);
+  }
+}
+
+.flap-top-fold {
+  transform-origin: center bottom;
+  backface-visibility: hidden;
+  animation: flapTopFold 240ms cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards;
+}
+
+.flap-bottom-unfold {
+  transform-origin: center top;
+  backface-visibility: hidden;
+  animation: flapBottomUnfold 280ms cubic-bezier(0.215, 0.61, 0.355, 1) 220ms both;
+}
+
+/* Subtle LED / digital digit cross-fade transition */
+@keyframes digitEnter {
+  0% {
+    opacity: 0.25;
+    transform: translateY(-4px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.digit-enter {
+  animation: digitEnter 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Subtle neon glow breathing & animated perimeter gradient */
+@keyframes neonPulse {
+  0%, 100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes neonBorderShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes colonBlink {
+  0%, 48% {
+    opacity: 1;
+  }
+  52%, 100% {
+    opacity: 0.32;
+  }
+}
+
+.neon-pulse {
+  animation: neonPulse 3.6s ease-in-out infinite;
+}
+
+.neon-border-flow {
+  background-size: 250% 250%;
+  animation: neonBorderShift 9s ease infinite;
+}
+
+.neon-colon {
+  animation: colonBlink 1s steps(1, end) infinite;
+}
+
+/* Clean custom brightness range slider */
+input[type="range"].clean-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: #D7DBE2;
+  outline: none;
+}
+
+html.dark input[type="range"].clean-range {
+  background: #2C323E;
+}
+
+input[type="range"].clean-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #111318;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+html.dark input[type="range"].clean-range::-webkit-slider-thumb {
+  background: #F2F4F7;
+  border-color: #14161B;
+}
+
+input[type="range"].clean-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #111318;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+html.dark input[type="range"].clean-range::-moz-range-thumb {
+  background: #F2F4F7;
+  border-color: #14161B;
+}
+
+/* Holographic levitation */
+@keyframes holoFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.holo-float {
+  animation: holoFloat 5s ease-in-out infinite;
+}
+
+/* Slow continuous rotations for HUD rings & skeleton gears */
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinSlowReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.spin-cw-slow {
+  animation: spinSlow 28s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.spin-ccw-slow {
+  animation: spinSlowReverse 20s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.spin-cw-med {
+  animation: spinSlow 11s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Liquid chrome blob morph */
+@keyframes liquidMorph {
+  0%, 100% {
+    border-radius: 54% 46% 48% 52% / 50% 44% 56% 50%;
+  }
+  33% {
+    border-radius: 44% 56% 54% 46% / 46% 58% 42% 54%;
+  }
+  66% {
+    border-radius: 58% 42% 44% 56% / 56% 46% 54% 44%;
+  }
+}
+
+.liquid-blob {
+  animation: liquidMorph 9s ease-in-out infinite;
+}
+
+/* Morphing digit smooth slide & unblur */
+@keyframes morphIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.morph-digit-in {
+  animation: morphIn 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes gradientSlowSpin {
+  0% {
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    filter: hue-rotate(16deg);
+  }
+  100% {
+    filter: hue-rotate(0deg);
+  }
+}
+
+.gradient-shift {
+  animation: gradientSlowSpin 14s ease-in-out infinite;
+}
+
+/* Viewport-maximizing dynamic clock stage sizing (preserves aspect ratio & prevents overflow) */
+.clock-dial-stage {
+  width: min(86vw, 56dvh, 580px);
+}
+
+.clock-circle-solo {
+  width: min(86vw, 68dvh, 640px);
+}
+
+.clock-wide-stage {
+  width: min(92vw, 960px);
+}
+
+.stopwatch-dial-stage {
+  width: min(82vw, 50dvh, 480px);
+}
+
+.stopwatch-wide-stage {
+  width: min(94vw, 960px);
+}
+
+.flip-six-row {
+  --flip-w: clamp(38px, min(11.5vw, 11.5dvh), 152px);
+  --flip-h: calc(var(--flip-w) * 1.48);
+  --flip-fs: calc(var(--flip-w) * 0.92);
+}
+
+.flip-six-row .flip-lg-card {
+  width: var(--flip-w) !important;
+  height: var(--flip-h) !important;
+  border-radius: clamp(7px, 1.1vw, 16px) !important;
+}
+
+.flip-six-row .flip-lg-card > div > div {
+  font-size: var(--flip-fs) !important;
+}
+
+@media (min-width: 1024px) {
+  .clock-dial-stage {
+    width: min(48vw, 72dvh, 680px);
+  }
+  .clock-circle-solo {
+    width: min(80vw, 74dvh, 720px);
+  }
+  .clock-wide-stage {
+    width: min(92vw, 1240px);
+  }
+  .stopwatch-dial-stage {
+    width: min(46vw, 72dvh, 640px);
+  }
+  .stopwatch-wide-stage {
+    width: min(88vw, 1200px);
+  }
+  .flip-six-row {
+    --flip-w: clamp(76px, min(10.8vw, 24dvh), 166px);
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 700px) {
+  .clock-dial-stage {
+    width: min(50vw, 74dvh, 720px);
+  }
+  .clock-circle-solo {
+    width: min(82vw, 76dvh, 760px);
+  }
+  .stopwatch-dial-stage {
+    width: min(48vw, 74dvh, 680px);
+  }
+}
+
+@media (max-height: 580px) and (orientation: landscape) {
+  .clock-dial-stage {
+    width: min(44vw, 74dvh);
+  }
+  .clock-circle-solo {
+    width: min(56vw, 74dvh);
+  }
+  .clock-wide-stage {
+    width: min(90vw, 780px);
+  }
+  .stopwatch-dial-stage {
+    width: min(42vw, 72dvh);
+  }
+  .stopwatch-wide-stage {
+    width: min(90vw, 760px);
+  }
+  .flip-six-row {
+    --flip-w: clamp(38px, min(11vw, 22dvh), 88px);
+  }
+}
+
+/* Gallery cards & preview modal override hero sizing so scaled cards stay uniform */
+.gallery-card-stage .clock-dial-stage,
+.gallery-card-stage .clock-circle-solo {
+  width: 340px !important;
+}
+
+.gallery-card-stage .clock-wide-stage {
+  width: 520px !important;
+}
+
+.gallery-card-stage .flip-lg-card {
+  height: 152px !important;
+  width: 94px !important;
+}
+
+.gallery-card-stage .flip-lg-card > div > div {
+  font-size: 92px !important;
+}
+
+.preview-modal-stage .clock-dial-stage {
+  width: min(74vw, 48dvh, 460px) !important;
+}
+
+.preview-modal-stage .clock-circle-solo {
+  width: min(74vw, 50dvh, 480px) !important;
+}
+
+.preview-modal-stage .clock-wide-stage {
+  width: min(82vw, 680px) !important;
+}
+
+.preview-modal-stage .flip-lg-card {
+  height: 156px !important;
+  width: 98px !important;
+}
+
+.preview-modal-stage .flip-lg-card > div > div {
+  font-size: 96px !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

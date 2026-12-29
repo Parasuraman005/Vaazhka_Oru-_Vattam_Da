@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Clock, Menu, Moon, Sun, Timer, Watch, X } from 'lucide-react';
+import { Clock, Info, LayoutGrid, Menu, Moon, Settings, Sun, Timer, Watch, X } from 'lucide-react';
 import type { RouteId, ThemeMode } from '../types';
 
 interface HeaderProps {
@@ -11,13 +11,19 @@ interface HeaderProps {
   timerRunning: boolean;
 }
 
-const NAV_ITEMS: { id: RouteId; label: string; Icon: typeof Clock }[] = [
+const PRIMARY_ITEMS: { id: RouteId; label: string; Icon: typeof Clock }[] = [
   { id: 'clock', label: 'Clock', Icon: Clock },
+  { id: 'gallery', label: 'Clock styles', Icon: LayoutGrid },
   { id: 'stopwatch', label: 'Stopwatch', Icon: Watch },
   { id: 'timer', label: 'Timer', Icon: Timer },
 ];
 
-const INACTIVITY_HIDE_MS = 30_000;
+const SECONDARY_ITEMS: { id: RouteId; label: string; Icon: typeof Settings }[] = [
+  { id: 'settings', label: 'Settings', Icon: Settings },
+  { id: 'about', label: 'About us', Icon: Info },
+];
+
+const INACTIVITY_HIDE_MS = 10_000;
 
 export function Header({
   activeRoute,
@@ -39,7 +45,7 @@ export function Header({
     (stopwatchRunning && activeRoute !== 'stopwatch') ||
     (timerRunning && activeRoute !== 'timer');
 
-  // Auto-hide menu icon after 30s of cursor inactivity; show on any cursor movement
+  // Auto-hide menu icon after 10s of cursor inactivity; show on any cursor movement
   useEffect(() => {
     const clearHideTimer = () => {
       if (hideTimerRef.current !== null) {
@@ -119,6 +125,45 @@ export function Header({
     setMenuOpen(false);
   };
 
+  const renderMenuLink = ({ id, label, Icon }: { id: RouteId; label: string; Icon: typeof Clock }) => {
+    const active = activeRoute === id;
+    const running = isRunning(id);
+    return (
+      <a
+        key={id}
+        href={`#${id}`}
+        aria-current={active ? 'page' : undefined}
+        onClick={(e) => {
+          e.preventDefault();
+          handleSelect(id);
+        }}
+        className={`flex h-10 w-full items-center justify-between rounded-lg px-3 text-[14px] font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#D93829] dark:focus-visible:outline-[#F05242] ${
+          active
+            ? 'bg-[#F2F4F7] text-[#111318] dark:bg-[#1F232C] dark:text-[#F2F4F7]'
+            : 'text-[#5B616E] hover:bg-[#F6F7F9] hover:text-[#111318] dark:text-[#959CA8] dark:hover:bg-[#1A1E26] dark:hover:text-[#F2F4F7]'
+        }`}
+      >
+        <span className="flex items-center gap-2.5">
+          <Icon
+            className={`h-4 w-4 ${
+              active
+                ? 'text-[#D93829] dark:text-[#F05242]'
+                : 'text-[#7A818F] dark:text-[#7D8494]'
+            }`}
+            strokeWidth={active ? 2 : 1.75}
+            aria-hidden="true"
+          />
+          <span>{label}</span>
+        </span>
+        {running && (
+          <span className="text-[11px] font-medium text-[#D93829] dark:text-[#F05242]">
+            Running
+          </span>
+        )}
+      </a>
+    );
+  };
+
   return (
     <div
       ref={menuContainerRef}
@@ -166,44 +211,7 @@ export function Header({
             : 'invisible pointer-events-none scale-95 opacity-0'
         }`}
       >
-        {NAV_ITEMS.map(({ id, label, Icon }) => {
-          const active = activeRoute === id;
-          const running = isRunning(id);
-          return (
-            <a
-              key={id}
-              href={`#${id}`}
-              aria-current={active ? 'page' : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                handleSelect(id);
-              }}
-              className={`flex h-10 w-full items-center justify-between rounded-lg px-3 text-[14px] font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#D93829] dark:focus-visible:outline-[#F05242] ${
-                active
-                  ? 'bg-[#F2F4F7] text-[#111318] dark:bg-[#1F232C] dark:text-[#F2F4F7]'
-                  : 'text-[#5B616E] hover:bg-[#F6F7F9] hover:text-[#111318] dark:text-[#959CA8] dark:hover:bg-[#1A1E26] dark:hover:text-[#F2F4F7]'
-              }`}
-            >
-              <span className="flex items-center gap-2.5">
-                <Icon
-                  className={`h-4 w-4 ${
-                    active
-                      ? 'text-[#D93829] dark:text-[#F05242]'
-                      : 'text-[#7A818F] dark:text-[#7D8494]'
-                  }`}
-                  strokeWidth={active ? 2 : 1.75}
-                  aria-hidden="true"
-                />
-                <span>{label}</span>
-              </span>
-              {running && (
-                <span className="text-[11px] font-medium text-[#D93829] dark:text-[#F05242]">
-                  Running
-                </span>
-              )}
-            </a>
-          );
-        })}
+        {PRIMARY_ITEMS.map(renderMenuLink)}
 
         <div className="my-1.5 border-t border-[#E2E5EA] dark:border-[#242933]" />
 
@@ -223,6 +231,10 @@ export function Header({
             <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
           </span>
         </button>
+
+        <div className="my-1.5 border-t border-[#E2E5EA] dark:border-[#242933]" />
+
+        {SECONDARY_ITEMS.map(renderMenuLink)}
       </nav>
     </div>
   );
